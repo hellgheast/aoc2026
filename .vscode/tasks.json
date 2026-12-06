@@ -6,7 +6,7 @@
       "command": "cmake",
       "args": ["--preset", "${input:cmakePreset}"],
       "options": {
-        "cwd": "${workspaceFolder}/day1"
+        "cwd": "${workspaceFolder}/day${input:aocDay}${input:aocPart}"
       },
       "problemMatcher": []
     },
@@ -15,7 +15,7 @@
       "type": "shell",
       "command": "cmake --preset ${input:cmakePreset} && cmake --build --preset ${input:cmakePreset}",
       "options": {
-        "cwd": "${workspaceFolder}/day1"
+        "cwd": "${workspaceFolder}/day${input:aocDay}${input:aocPart}"
       },
       "group": {
         "kind": "build",
@@ -33,12 +33,12 @@
       "problemMatcher": "$gcc"
     },
     {
-      "label": "CMake: Run Day 1",
+      "label": "CMake: Run Puzzle",
       "type": "process",
-      "command": "${workspaceFolder}/build/${input:cmakePreset}/aoc2026_day1",
-      "args": ["${workspaceFolder}/day1/input/input"],
+      "command": "${workspaceFolder}/build/day${input:aocDay}${input:aocPart}/${input:cmakePreset}/aoc2026_day${input:aocDay}${input:aocPart}",
+      "args": ["${workspaceFolder}/day${input:aocDay}${input:aocPart}/input/input"],
       "options": {
-        "cwd": "${workspaceFolder}/day1/src"
+        "cwd": "${workspaceFolder}/day${input:aocDay}${input:aocPart}/src"
       },
       "problemMatcher": []
     },
@@ -48,101 +48,28 @@
       "command": "cmake",
       "args": ["--build", "--preset", "${input:cmakePreset}", "--target", "clean"],
       "options": {
-        "cwd": "${workspaceFolder}/day1"
+        "cwd": "${workspaceFolder}/day${input:aocDay}${input:aocPart}"
       },
       "problemMatcher": []
-    },
-    {
-      "label" : "create outdir",
-      "type": "shell",
-      "options": {
-        "cwd": "${workspaceRoot}"
-      },
-      "command":"mkdir -p output",
-      "group": "build",
-    },
-    {
-      "label": "cmake generate",
-      "type": "shell",
-      "dependsOn": [
-          "create outdir",
-        ],
-      "options": {
-        "cwd": "${workspaceRoot}/output"
-      },
-      "command": "cmake",
-      "args": [
-        "-S",
-        "${fileDirname}/..",
-        "-B build",
-        "-DCMAKE_BUILD_TYPE=Debug",
-      ],
-      "group": "build",
-    },
-    {
-      "label": "cmake build",
-      "type": "shell",
-      "options": {
-        "cwd": "${workspaceRoot}/output/build"
-      },
-      "command": "cmake",
-      "args": [
-        "--build",
-        ".",
-      ],
-      "group": "build",
-    },
-    {
-      "label": "complete build",
-      "dependsOn": [
-          "cmake generate",
-          "cmake build"
-        ],
-      "dependsOrder": "sequence"
-    },
-    {
-      "label": "cp_inputFile_outDir",
-      "type": "shell",
-      "dependsOn": [
-          "create outdir",
-          "complete build"
-        ],
-      "options": {
-        "cwd": "${workspaceRoot}/output"
-      },
-      "command": "cp",
-      "args": [
-        "-R",
-        "${fileDirname}/../input",
-        "."
-      ],
-      "group": "build",
-    },
-    {
-      "label": "complete_debug_setup",
-      "dependsOn": [
-          "cmake generate",
-          "cmake build",
-          "cp_inputFile_outDir"
-        ],
-      "dependsOrder": "sequence"
-    },
-    {
-      "label": "delete output folder",
-      "type": "shell",
-      "options": {
-        "cwd": "${workspaceRoot}"
-      },
-      "command": "rm",
-      "args": [
-        "-rf",
-        "${workspaceRoot}/output"
-      ],
-      "group": "build",
     }
-
   ],
   "inputs": [
+    {
+      "id": "aocDay",
+      "type": "promptString",
+      "description": "Enter the Advent of Code day number (e.g. 1)",
+      "default": "1"
+    },
+    {
+      "id": "aocPart",
+      "type": "pickString",
+      "description": "Select the puzzle part",
+      "options": [
+        { "label": "Part 1", "value": "" },
+        { "label": "Part 2", "value": "_part2" }
+      ],
+      "default": ""
+    },
     {
       "id": "cmakePreset",
       "type": "pickString",
